@@ -1,0 +1,47 @@
+@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply font-ui bg-paper text-slate-800 antialiased m-0; }
+  .dark body { @apply bg-ink-950 text-slate-100; }
+  ::selection { background: rgba(176, 138, 46, 0.35); }
+  :focus-visible { @apply outline-none ring-2 ring-gold ring-offset-2 ring-offset-transparent; }
+}
+
+@layer components {
+  .skeleton { @apply relative overflow-hidden rounded-lg bg-slate-200 dark:bg-ink-800; }
+  .skeleton::after {
+    content: ""; position: absolute; inset: 0; transform: translateX(100%);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+    animation: shimmer 1.6s infinite;
+  }
+  .legal-text { @apply font-legal; line-height: 2.1; }
+}
+
+/* Zellige: 8-pointed star (Rub el Hizb) = two overlapping squares */
+:root {
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23D9BC6A' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E");
+}
+.zellige-base { background-image: var(--star); opacity: .09; }
+.zellige-glow {
+  background-image: var(--star);
+  opacity: .85;
+  -webkit-mask-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 40%), #000, transparent 70%);
+          mask-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 40%), #000, transparent 70%);
+}
+
+/* Print: only the open decision */
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area { position: absolute; inset: 0; padding: 2cm; background: #fff; color: #000; max-height: none; overflow: visible; }
+  .no-print { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
