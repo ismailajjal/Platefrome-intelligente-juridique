@@ -6,11 +6,11 @@ Plateforme web LegalTech dédiée à la recherche sémantique, la classification
 
 ## Aperçu
 
-![Page d'accueil](docs/screenshots/home.png)
+![Page d'accueil](docs/home.png)
 
 | Assistant Juridique (RAG) | Classification (Naive Bayes) |
 | :---: | :---: |
-| ![RAG](docs/screenshots/rag.png) | ![Classification](docs/screenshots/classify.png) |
+| ![RAG](docs/rag.png) | ![Classification](docs/classify.png) |
 
 ## Fonctionnalités (4 Piliers)
 
