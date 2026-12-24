@@ -4,7 +4,8 @@ const esc = (c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Regex matching each query word, tolerant to diacritics and alef/ya/ta-marbuta variants. */
 export function buildRegex(query, flags = "g") {
-  const words = (query || "").trim().split(/\s+/).filter(Boolean);
+  const words = [...new Set((query || "").trim().split(/\s+/).filter(Boolean))]
+    .sort((a, b) => b.length - a.length); // les formes longues d'abord : le mot entier est surligné
   if (!words.length) return null;
   const parts = words.map((w) =>
     [...w].map((c) => (VARIANTS[c] || esc(c)) + DIAC).join("")

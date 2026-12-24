@@ -1,18 +1,22 @@
-**/node_modules/
-**/dist/
-**/.vite/
-**/target/
-**/.classpath
-**/.project
-**/.settings/
-**/*.class
-.DS_Store
-Thumbs.db
-backend-java/
+# Données confidentielles / corpus juridique
+backend/corpus/
+backend/data/
+
+# Python
 .venv/
 **/__pycache__/
 **/*.pyc
 env
 .env
+
+# Node / Frontend
+**/node_modules/
+**/dist/
+**/.vite/
+
+
+# Éditeurs / OS
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db

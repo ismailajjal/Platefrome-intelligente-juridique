@@ -1,73 +1,78 @@
-# محرك البحث القانوني - محكمة النقض المغربية
-### Moteur de Recherche Juridique pour la Cour de Cassation du Maroc
+# Plateforme Intelligente de Recherche et d'Analyse Juridique
 
-Un moteur de recherche juridique à haute performance dédié à la recherche, au classement et à l'analyse des décisions de la Cour de Cassation marocaine (**Chambre Immobilière** et **Chambre du Statut Personnel et des Successions**). 
-
-Le système combine des algorithmes de traitement automatique du langage naturel (**NLP**), incluant le calcul de pertinence **TF-IDF** (implémentation personnalisée et Scikit-Learn) ainsi que la sélection de caractéristiques par **Chi2 (Chi-Square)**, le tout accompagné d'une interface utilisateur moderne avec support **RTL (Arabe)** et surlignage dynamique des résultats.
+Plateforme web dédiée à la recherche, la classification et l'analyse structurée des arrêts de la Cour de Cassation marocaine (**Chambre Immobilière** et **Chambre du Statut Personnel et des Successions**).
 
 ---
 
-##  Fonctionnalités
+## Fonctionnalités
 
-- **Corpus Multi-Chambres :** Extension de la base documentaire pour couvrir deux chambres majeures de la Cour de Cassation :
-  - الغرفة العقارية (Chambre Immobilière)
-  - غرفة الأحوال الشخصية والميراث (Chambre du Statut Personnel et des Successions)
-- **Moteur de Recherche Avancé :**
-  - Calcul de score **TF-IDF** (version personnalisée `search_custom.py` et comparative `search_sklearn.py`).
-  - Sélection de caractéristiques et analyse statistique via **Chi2 (Chi-Square)**.
-  - Prétraitement et normalisation poussée des textes juridiques en arabe (`text_cleaner.py`).
-- **Interface Moderne (RTL) :** Recherche instantanée avec filtrage par catégorie et mise en évidence des termes recherchés.
-
----
-
-##  Stack Technique & Architecture
-
-- **Backend :** Python 3, FastAPI, Uvicorn (API REST)
-- **NLP & Recherche d'Information (IR) :** TF-IDF (Custom & Scikit-Learn), Test du **Chi2 (Chi-Square)**, Normalisation de texte arabe
-- **Frontend :** React 18, Vite, Tailwind CSS, Lucide React
-- **Corpus :** Décisions et arrêts juridiques réels classés par chambre
+- **Recherche Juridique (TF-IDF & NLP) :**
+  - Indexation en mémoire sur mots bruts et racines arabes (**ISRIStemmer**).
+  - Pondération **TF-IDF** (implémentation personnalisée et Scikit-Learn) et filtrage **Chi-Square (Chi2)**.
+  - Nettoyage et normalisation avancée du texte arabe avec gestion des mots vides.
+- **Extraction d'Entités Nommées (NER) & Filtrage Avancé :**
+  - Extraction automatique des numéros de décision, numéros de dossier, dates, verdicts et articles de loi.
+  - Fiche synthétique interactive pour chaque arrêt (badges cliquables).
+  - Filtrage multi-critères combinable par année, verdict, article de loi et numéro.
+- **Classification Automatique :**
+  - Classifieur **Naive Bayes Multinomial** (*from scratch*) pour prédire la chambre d'un texte juridique avec probabilités.
+- **Interface Moderne (RTL) :**
+  - Support arabe RTL, surlignage dynamique des termes, favoris, historique et mode sombre.
 
 ---
 
-## 📁 Structure du Projet
+## Stack Technique
+
+- **Backend :** Python 3, FastAPI, Uvicorn, Scikit-Learn, NLTK
+- **Frontend :** React 18, Vite, Tailwind CSS, Framer Motion, Lucide React
+
+---
+
+## Structure du Projet
 
 ```text
 .
-├── backend-python/                  # Application Backend Python (FastAPI & NLP)
+├── backend/
 │   ├── app/
-│   │   ├── main.py                  # Point d'entrée de l'API FastAPI
-│   │   ├── search_custom.py         # Implémentation personnalisée du moteur TF-IDF
-│   │   ├── search_sklearn.py        # Implémentation TF-IDF via Scikit-Learn
-│   │   └── text_cleaner.py          # Nettoyage et normalisation du texte arabe
-│   ├── corpus/                      # Base de données des arrêts juridiques
-│   │   ├── الغرفة_العقارية/
-│   │   └── غرفة_الأحوال_الشخصية_و_الميراث/
-│   ├── compare_tfidf.py             # Script de comparaison et d'évaluation
-│   └── requirements.txt             # Dépendances Python
-├── frontend/                        # Application React (Vite / Tailwind CSS)
+│   │   ├── main.py                      # API FastAPI (recherche, NER, classification)
+│   │   ├── search_custom.py             # Moteur TF-IDF personnalisé
+│   │   ├── search_sklearn.py            # Moteur TF-IDF (Scikit-Learn)
+│   │   ├── text_cleaner.py              # Nettoyage et stemming arabe
+│   │   ├── NER_extractor.py             # Extraction et normalisation d'entités (BIO)
+│   │   └── naive_bayes_classifier.py    # Classifieur Naive Bayes (from scratch)
+│   ├── scripts/                         # Scripts de construction d'index et d'évaluation
+│   ├── tests/                           # Tests et benchmarks
+│   ├── stopwords_arabe.txt              # Liste des mots vides arabes
+│   └── requirements.txt                 # Dépendances Python
+├── frontend/
 │   ├── src/
+│   │   ├── components/                  # Hero, ResultCard, DocModal, ClassifyModal...
+│   │   ├── utils/
+│   │   └── App.jsx
 │   └── package.json
 └── README.md
 ```
 
+> **Note :** Les dossiers `backend/corpus/` et `backend/data/` contiennent des données confidentielles et sont volontairement exclus du dépôt via `.gitignore`.
+
 ---
 
-##  Installation et Lancement
+## Installation et Lancement
 
-### 1. Lancer le Backend (Python / FastAPI)
+### 1. Backend (FastAPI)
 ```bash
-cd backend-python
+cd backend
 python -m venv .venv
-# Sur Windows :
+# Windows :
 .venv\Scripts\activate
-# Sur Linux/Mac :
+# Linux / Mac :
 source .venv/bin/activate
 
 pip install -r requirements.txt
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --port 8080
 ```
 
-### 2. Lancer le Frontend (React / Vite)
+### 2. Frontend (React / Vite)
 ```bash
 cd frontend
 npm install
