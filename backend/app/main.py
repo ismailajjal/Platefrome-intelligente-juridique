@@ -1,14 +1,16 @@
 import os
 from typing import Optional
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+import json
+import re
+from pydantic import BaseModel
 from app.search_sklearn import SklearnTFIDFSearch
 from app.text_cleaner import TextCleaner
 from app.NER_extractor import LegalNERExtractor
-from pydantic import BaseModel
 from app.naive_bayes_classifier import MultinomialNaiveBayesScratch
-import json
-import re
+from app.rag_engine import LegalRAGEngine
 
 app = FastAPI(
     title="Moteur de Recherche Juridique (Python)",
@@ -56,6 +58,11 @@ if os.path.exists(NER_INDEX_PATH):
     print(f">>> Index NER chargé : {sum(len(v) for v in NER_INDEX_BY_TYPE.values())} entités")
 else:
     print(f">>> ATTENTION : {NER_INDEX_PATH} introuvable")
+
+# Initialisation du moteur RAG (charge l'index FAISS au démarrage)
+rag_engine = LegalRAGEngine()
+rag_engine.load_index()
+
 
 @app.get("/")
 def read_root():
@@ -113,13 +120,16 @@ def get_corpus():
         )
     ]
 
+
 class ClassifyRequest(BaseModel):
     text: str
+
 
 @app.post("/api/classify")
 def classify_document(req: ClassifyRequest):
     cleaned = TextCleaner.clean(req.text)
     return nb_classifier.predict_with_proba(cleaned)
+
 
 @app.get("/api/ner/facets")
 def get_ner_facets():
@@ -142,6 +152,7 @@ def get_ner_facets():
         "years": sorted(years, reverse=True),
         "verdicts": sorted_verdicts,
     }
+
 
 def _doc_ids_matching(entity_type: str, target: str, exact: bool = False) -> dict:
     """Retourne {doc_id: {doc_id, category, matched_value}} pour une entité donnée."""
@@ -209,3 +220,45 @@ def filter_by_ner(
         "total": len(results),
         "results": results,
     }
+
+
+class RagRequest(BaseModel):
+    question: str
+    top_k: int = 2
+    category: Optional[str] = None
+
+
+@app.post("/api/rag/ask")
+async def rag_ask(payload: RagRequest):
+    if not payload.question or not payload.question.strip():
+        raise HTTPException(status_code=400, detail="السؤال فارغ.")
+
+    try:
+        result = await rag_engine.ask(
+            question=payload.question.strip(),
+            top_k=max(1, min(payload.top_k, 8)),
+            category=payload.category,
+        )
+        return result
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    except Exception as e:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Erreur lors de l'appel au LLM local (Ollama) : {type(e).__name__} - {repr(e)}",
+        )
+
+
+@app.post("/api/rag/ask-stream")
+async def rag_ask_stream(payload: RagRequest):
+    if not payload.question or not payload.question.strip():
+        raise HTTPException(status_code=400, detail="السؤال فارغ.")
+
+    return StreamingResponse(
+        rag_engine.ask_stream(
+            question=payload.question.strip(),
+            top_k=max(1, min(payload.top_k, 8)),
+            category=payload.category,
+        ),
+        media_type="application/x-ndjson",
+    )

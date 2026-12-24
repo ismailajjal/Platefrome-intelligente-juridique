@@ -48,8 +48,20 @@ class MultinomialNaiveBayesScratch:
         """
         Prédit la classe d'un texte déjà nettoyé et retourne les probabilités
         normalisées via Softmax (stabilité numérique avec max_score).
+        Retourne 0% si aucun mot n'est reconnu dans le vocabulaire.
         """
         tokens = [w for w in cleaned_text.split() if w in self.vocab]
+
+        # Évite le faux 50% / 50% sur des textes hors domaine (0 mot connu)
+        if not tokens:
+            return {
+                "predicted_category": None,
+                "confidence": 0.0,
+                "probabilities": {c: 0.0 for c in self.classes},
+                "matched_tokens": 0,
+                "is_out_of_domain": True,
+            }
+
         scores = {}
 
         for c in self.classes:
@@ -72,4 +84,5 @@ class MultinomialNaiveBayesScratch:
             "confidence": probs[best_class],
             "probabilities": probs,
             "matched_tokens": len(tokens),
+            "is_out_of_domain": False,
         }

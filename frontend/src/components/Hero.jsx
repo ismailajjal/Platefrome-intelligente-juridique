@@ -1,5 +1,6 @@
 import { Clock } from "lucide-react";
 import { formatCategory } from "../utils/arabic";
+import { BRAND } from "../utils/brand";
 
 const SUGGESTIONS = ["التحفيظ العقاري", "الكراء", "الملكية", "الشفعة", "الإرث", "الطلاق"];
 
@@ -9,53 +10,79 @@ export default function Hero({ onPick, history, count, categories = [], children
     e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
     e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
   };
+
   return (
     <section
       onMouseMove={move}
-      className="relative overflow-hidden bg-gradient-to-b from-ink-900 to-ink-800 text-white"
+      className="relative flex flex-1 flex-col justify-center overflow-hidden bg-gradient-to-b from-ink-900 via-ink-900 to-ink-800 text-white"
     >
       <div className="zellige-base pointer-events-none absolute inset-0" aria-hidden />
       <div className="zellige-glow pointer-events-none absolute inset-0" aria-hidden />
-      <div className="relative mx-auto max-w-4xl px-4 pb-14 pt-12 text-center">
-        <img src="/logo-justice.png" alt="شعار وزارة العدل" className="mx-auto mb-4 h-32 w-auto drop-shadow-lg" />
-        <p className="mb-3 text-sm tracking-wide text-gold-light">المملكة المغربية - وزارة العدل</p>
-        <h2 className="font-legal text-4xl font-bold leading-snug md:text-5xl">
-          ابحث في قرارات محكمة النقض
+
+      <div className="relative mx-auto w-full max-w-4xl px-4 pt-5 pb-8 text-center sm:pt-6 sm:pb-10">
+        {/* Emblème réduit : le logo principal est déjà dans l'en-tête */}
+        <img
+          src="/logo-justice.png"
+          alt="شعار وزارة العدل"
+          className="mx-auto mb-3 h-16 w-auto drop-shadow-xl sm:h-20"
+        />
+
+        <h2 className="font-legal text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
+          {BRAND.heroTitle}
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-base text-emerald-50/80">
-          اكتب كلمة أو عبارة، وسيعرض لك المحرك القرارات الأكثر صلة مع إبراز مواضع الكلمات داخل النص.
+
+        <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-emerald-50/80 sm:text-base">
+          {BRAND.heroSubtitle}
         </p>
-        {count > 0 && (
-          <p className="mt-4 text-sm text-gold-light">{count} قراراً مفهرساً ومتاحاً للبحث</p>
+
+        {/* Compteur global + chambres disponibles */}
+        {(count > 0 || categories.length > 1) && (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
+            {count > 0 && (
+              <span className="rounded-full border border-gold/30 bg-gold/10 px-3.5 py-1 font-semibold text-gold-light backdrop-blur-sm">
+                {count} قراراً مفهرساً
+              </span>
+            )}
+            {categories.length > 1 &&
+              categories.map(({ name, count: n }) => (
+                <span
+                  key={name}
+                  className="rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-emerald-50/90 backdrop-blur-sm"
+                >
+                  {formatCategory(name)} · {n}
+                </span>
+              ))}
+          </div>
         )}
-        {categories.length > 1 && (
-          <ul className="mt-3 flex flex-wrap justify-center gap-2 text-xs" aria-label="الغرف المتاحة">
-            {categories.map(({ name, count: n }) => (
-              <li key={name} className="rounded-full bg-white/10 px-3 py-1 text-emerald-50/90">
-                {formatCategory(name)} · {n}
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="mx-auto mt-8 max-w-3xl text-start">{children}</div>
-        <div className="mt-7 flex flex-wrap justify-center gap-2" role="list" aria-label="اقتراحات البحث">
+
+        {/* Barre de recherche injectée depuis App.jsx */}
+        <div className="mx-auto mt-5 max-w-3xl text-start">{children}</div>
+
+        {/* Suggestions rapides */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2" role="list" aria-label="اقتراحات البحث">
           {SUGGESTIONS.map((s) => (
             <button
               key={s}
               role="listitem"
               onClick={() => onPick(s)}
-              className="rounded-full border border-white/20 px-4 py-1.5 text-sm transition-colors hover:border-gold-light hover:bg-white/10"
+              className="rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-xs font-medium text-emerald-50 backdrop-blur-sm transition hover:border-gold-light hover:bg-white/15 sm:text-sm"
             >
               {s}
             </button>
           ))}
         </div>
+
+        {/* Historique récent */}
         {history.length > 0 && (
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm text-emerald-50/70">
-            <Clock className="h-4 w-4" aria-hidden />
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-emerald-50/70 sm:text-sm">
+            <Clock className="h-3.5 w-3.5" aria-hidden />
             <span>آخر عمليات البحث:</span>
             {history.map((h) => (
-              <button key={h} onClick={() => onPick(h)} className="underline-offset-4 hover:text-gold-light hover:underline">
+              <button
+                key={h}
+                onClick={() => onPick(h)}
+                className="underline-offset-4 transition hover:text-gold-light hover:underline"
+              >
                 {h}
               </button>
             ))}
